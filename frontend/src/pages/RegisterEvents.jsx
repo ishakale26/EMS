@@ -24,16 +24,31 @@ const RegisterEvent = () => {
     const found = data.events.find((e) => e._id === id);
     setEvent(found);
   };
-
-  const handleRegister = async () => {
-    await axios.post(
+const handleRegister = async () => {
+  try {
+    const res = await axios.post(
       `http://localhost:3500/api/events/register/${id}`,
       {},
       { headers: { Authorization: `Bearer ${token}` } }
     );
+
+    alert(res.data.message || "Registered successfully");
     setRegistered(true);
     setShowQR(true);
-  };
+
+  } catch (error) {
+    const msg = error.response?.data?.message;
+
+    if (msg === "Already registered") {
+      alert("You are already registered for this event.");
+      setRegistered(true);   // keep status
+      setShowQR(true);       // show QR again
+    } else {
+      alert(msg || "Registration failed");
+    }
+  }
+};
+
 
   const handleUnregister = async () => {
     await axios.post(
@@ -85,7 +100,7 @@ const RegisterEvent = () => {
           <p className="font-semibold mb-2">Your Event QR Code</p>
           <div className="flex justify-center">
             <QRCodeCanvas
-              value={`${event._id} | ${userInfo?.email}`}
+              value={`${event._id} | ${event.title} | ${userInfo?.name} | ${userInfo?.email}`}
               size={160}
             />
           </div>

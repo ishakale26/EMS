@@ -14,7 +14,6 @@ const router = express.Router();
 
 router.post("/add", protect, admin, createEvent); // only admin can add event
 router.get("/all", protect, getEvents); // anyone logged in can see events
-
 router.put("/update/:id", protect, admin, updateEvent); // admin only
 router.delete("/delete/:id", protect, admin, deleteEvent); // admin only
 
